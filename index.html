@@ -92,6 +92,42 @@
     box-shadow:0 0 0 3px #f3e8ff;
   }
 
+  /* Guardado y consulta de meses aduaneros */
+  .mes-guardar-box{
+    margin-top:10px;padding-top:10px;border-top:1px dashed #d1d5db;
+    display:flex;flex-direction:column;gap:8px;
+  }
+  .mes-guardar-actions{
+    display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;
+  }
+  .btn-guardar-mes{
+    cursor:pointer;font-family:inherit;font-size:11.5px;font-weight:700;
+    padding:6px 11px;border-radius:8px;border:1px solid #bfdbfe;
+    background:#eff6ff;color:#1d4ed8;display:inline-flex;align-items:center;gap:5px;
+    transition:.15s;line-height:1.2;
+  }
+  .btn-guardar-mes:hover{background:#dbeafe;border-color:#3b82f6;box-shadow:0 1px 3px rgba(37,99,235,.15)}
+  .btn-guardar-mes.saved{background:#ecfdf5;color:#047857;border-color:#a7f3d0}
+  .tag-guardado{
+    font-size:10.5px;font-weight:700;padding:3px 7px;border-radius:6px;
+    background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;
+    display:none;align-items:center;gap:3px;white-space:nowrap;
+  }
+  .tag-guardado.warn{background:#fffbeb;color:#b45309;border-color:#fde68a}
+  .mes-guardados-dropdown-row{display:flex;flex-direction:column;gap:3px;margin-top:2px}
+  .lbl-mes-guardado{font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:700;margin:0!important}
+  .sel-mes-guardado{
+    font-family:inherit;font-size:11.5px;font-weight:600;padding:5px 8px;
+    border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink);
+    cursor:pointer;transition:.15s;min-width:0;
+  }
+  .sel-mes-guardado:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 2px #dbe7ff}
+  .btn-del-mes{
+    cursor:pointer;background:#fee2e2;border:1px solid #fca5a5;color:#b91c1c;
+    border-radius:8px;padding:4px 7px;font-size:11px;line-height:1;transition:.15s;
+  }
+  .btn-del-mes:hover{background:#fecaca;border-color:#f87171}
+
   .fecha-row{display:flex;gap:6px;align-items:stretch}
   .fecha-row input[type="date"]{
     flex:1;font-size:15px;font-weight:700;cursor:pointer;
@@ -224,10 +260,32 @@
           <label for="inpUsdAduana">Dólar Aduanero (CLP)</label>
           <span class="pill blue" id="mesAduaneroBadge">Mes: Nov 2026</span>
         </div>
-        <input id="inpUsdAduana" type="text" inputmode="decimal" value="969.70" autocomplete="off" spellcheck="false">
-        <div class="meta">Referencia Aduana · <b>editable</b><span id="sugDolar"></span></div>
+        <input id="inpUsdAduana" type="text" inputmode="decimal" value="1037.91" autocomplete="off" spellcheck="false">
+        <div class="meta" id="dolarAduanaMeta">Oficial gravámenes: <b>$ 1.037,91</b> · <b>editable</b><span id="sugDolar"></span></div>
         <div class="meta-mes" id="mesAduaneroInfo">
           <span>🏛️ Mes Aduanero: <b id="mesAduaneroTexto">Noviembre 2026</b> <span class="vigencia" id="mesAduaneroVigencia">· Periodo vigente DNA</span></span>
+        </div>
+        <div class="meta" id="dolarOficialDetalle" style="font-size:11px;color:var(--muted);margin-top:4px;line-height:1.4">
+          Penúltimo día hábil: <b id="dolarOficialFecha">vie 27/11/2026</b> (<b id="dolarOficialValor">$ 1.037,91</b>)
+        </div>
+
+        <!-- ZONA DE GUARDADO Y CONSULTA DE MESES ADUANEROS -->
+        <div class="mes-guardar-box" id="mesGuardarBox">
+          <div class="mes-guardar-actions">
+            <button type="button" class="btn-guardar-mes" id="btnGuardarMesAduana" title="Guardar el valor aduanero actual para este mes">
+              💾 Guardar valor del mes
+            </button>
+            <span class="tag-guardado" id="tagMesGuardado">✓ Guardado</span>
+          </div>
+          <div class="mes-guardados-dropdown-row" id="rowMesesGuardados">
+            <label for="selMesesGuardados" class="lbl-mes-guardado">Historial / Consultar mes:</label>
+            <div style="display:flex;gap:4px;align-items:center;">
+              <select id="selMesesGuardados" class="sel-mes-guardado" style="flex:1" aria-label="Consultar mes aduanero guardado">
+                <option value="">📁 Meses guardados (0)</option>
+              </select>
+              <button type="button" class="btn-del-mes" id="btnBorrarMesGuardado" title="Eliminar este mes de los guardados" style="display:none">🗑️</button>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -273,7 +331,7 @@
       </div>
       <div class="field">
         <label>Tasa aduanera aplicada (CLP)</label>
-        <div class="ro" id="aTasa">$ 969,70</div>
+        <div class="ro" id="aTasa">$ 1.037,91</div>
       </div>
       <div class="total"><span id="aTotalLabel">TOTAL EN PESOS (CLP)</span><strong id="aTotal">$ 0</strong></div>
       <div class="sub"><span id="aSubLabel">Equivalente en UF</span><b id="aUF">0,00 UF</b></div>
@@ -342,7 +400,7 @@
       </div>
       <div class="field">
         <label for="cifTasa">Tipo de cambio aduanero (CLP)</label>
-        <input id="cifTasa" type="text" inputmode="decimal" value="969.70" autocomplete="off" spellcheck="false">
+        <input id="cifTasa" type="text" inputmode="decimal" value="1037.91" autocomplete="off" spellcheck="false">
         <div class="meta">Se sincroniza con el <b>Dólar Aduanero</b></div>
       </div>
     </div>
@@ -406,7 +464,6 @@
 /* =========================================================
    CONFIGURACIÓN
    ========================================================= */
-const API_BASE = 'https://panel-aduana.onrender.com';
 const CONFIG = {
   timeoutFetch: 4000,
   maxRetrocesoDias: 3,
@@ -571,23 +628,490 @@ async function fetchUFPorFecha(fechaISO, signalExterno){
 }
 
 async function consultarUFParaFecha(fechaISO, signalExterno){
+  let r = await fetchUFPorFecha(fechaISO, signalExterno);
+  if (r && r.valor > 0) return r;
+  if (signalExterno && signalExterno.aborted) return null;
+
+  const d = new Date(fechaISO + 'T12:00:00');
+  for (let i = 1; i <= CONFIG.maxRetrocesoDias; i++){
+    if (signalExterno && signalExterno.aborted) return null;
+    d.setDate(d.getDate() - 1);
+    const iso = formatDateISO(d);
+    r = await fetchUFPorFecha(iso, signalExterno);
+    if (r && r.valor > 0) return { ...r, fecha: r.fecha || iso };
+  }
+  return null;
+}
+
+/* =========================================================
+   CONSULTA DÓLAR OBSERVADO POR FECHA ESPECÍFICA
+   ========================================================= */
+async function fetchDolarPorFecha(fechaISO, signalExterno){
   if (!fechaISO) return null;
-  try {
-    const url = `${API_BASE}/indicadores/uf?fecha=${encodeURIComponent(fechaISO)}`;
-    const r = await fetchConTimeout(url, CONFIG.timeoutFetch, signalExterno);
-    if (!r.ok) throw new Error('HTTP ' + r.status);
-    const j = await r.json();
-    return {
-      valor: toNumber(j.valor),
-      fecha: j.fecha_dato || fechaISO,
-      fuente: (j.fuente || 'API') + ' (vía tu API)'
+  const fechaParam = toMindicadorDate(fechaISO);
+  const fuentes = [
+    { nombre: 'mindicador.cl', url: 'https://mindicador.cl/api/dolar/' + fechaParam },
+    { nombre: 'findic.cl', url: 'https://findic.cl/api/dolar/' + fechaParam }
+  ];
+
+  for (const f of fuentes){
+    for (let intento = 0; intento <= CONFIG.reintentos; intento++){
+      if (signalExterno && signalExterno.aborted) return null;
+      try {
+        const r = await fetchConTimeout(f.url, CONFIG.timeoutFetch, signalExterno);
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        const j = await r.json();
+        const s = j && j.serie && j.serie[0];
+        if (!s || !s.valor) throw new Error('sin dato');
+        return {
+          valor: toNumber(s.valor),
+          fecha: String(s.fecha || '').slice(0, 10),
+          fuente: f.nombre
+        };
+      } catch(e){
+        const esTimeout = (e.name === 'AbortError' || e === 'externo');
+        const esUltimo = (intento === CONFIG.reintentos);
+        if (esTimeout){
+          if (esUltimo) break;
+          continue;
+        }
+        if (esUltimo) break;
+        await new Promise(res => setTimeout(res, 300));
+      }
+    }
+  }
+  return null;
+}
+
+/* =========================================================
+   DETERMINACIÓN PENÚLTIMO DÍA HÁBIL (DÓLAR ADUANERO OFICIAL)
+   ========================================================= */
+const DIAS_SEMANA_CORTO = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
+
+function esFeriadoChile(d){
+  const m = d.getMonth() + 1; // 1-12
+  const day = d.getDate();
+  if (m === 1 && day === 1) return true;
+  if (m === 5 && day === 1) return true;
+  if (m === 5 && day === 21) return true;
+  if (m === 6 && day === 29) return true;
+  if (m === 7 && day === 16) return true;
+  if (m === 8 && day === 15) return true;
+  if (m === 9 && (day === 18 || day === 19)) return true;
+  if (m === 10 && day === 31) return true;
+  if (m === 11 && day === 1) return true;
+  if (m === 12 && (day === 8 || day === 25 || day === 31)) return true;
+  return false;
+}
+
+function esDiaHabil(d){
+  const dow = d.getDay();
+  if (dow === 0 || dow === 6) return false;
+  if (esFeriadoChile(d)) return false;
+  return true;
+}
+
+function obtenerPenultimoDiaHabil(year, monthIndex){
+  const d = new Date(year, monthIndex + 1, 0, 12, 0, 0); // último día del mes
+  let encontrados = 0;
+  while (d.getMonth() === monthIndex && d.getDate() > 0){
+    if (esDiaHabil(d)){
+      encontrados++;
+      if (encontrados === 2) return new Date(d);
+    }
+    d.setDate(d.getDate() - 1);
+  }
+  return null;
+}
+
+let dolarAduaneroOficialCache = {};
+let modoManualDolarAduana = false;
+let ultimoDolarAduaneroOficial = null;
+
+async function consultarDolarAduaneroOficial(fechaISO, signalExterno){
+  /*
+   * LÓGICA DNA CHILE:
+   * El dólar aduanero que rige en el MES N se determina como el
+   * dólar observado del PENÚLTIMO DÍA HÁBIL del mes N-1 (mes anterior).
+   *
+   * Ejemplo: para saber la tasa de Diciembre 2026,
+   *   → se toma el penúltimo día hábil de Noviembre 2026 → vie 27/11/2026 → $1.037,91
+   *
+   * Por tanto: si fechaISO está en diciembre 2026, buscamos el pen. día hábil de nov 2026.
+   */
+  let d;
+  if (fechaISO && /^\d{4}-\d{2}-\d{2}$/.test(fechaISO)){
+    const [y, m, day] = fechaISO.split('-').map(Number);
+    d = new Date(y, m - 1, day, 12, 0, 0);
+  } else {
+    d = new Date();
+  }
+  // Mes de VIGENCIA (el mes consultado)
+  const yearVig = d.getFullYear();
+  const monthVig = d.getMonth(); // 0-based
+  const cacheKey = `${yearVig}-${String(monthVig + 1).padStart(2, '0')}`;
+
+  if (dolarAduaneroOficialCache[cacheKey]){
+    ultimoDolarAduaneroOficial = dolarAduaneroOficialCache[cacheKey];
+    return dolarAduaneroOficialCache[cacheKey];
+  }
+
+  // Mes ANTERIOR: penúltimo día hábil del mes N-1 → tasa que rige en mes N
+  const yearPrev = monthVig === 0 ? yearVig - 1 : yearVig;
+  const monthPrev = monthVig === 0 ? 11 : monthVig - 1; // 0-based
+
+  const penultimoDia = obtenerPenultimoDiaHabil(yearPrev, monthPrev);
+  if (!penultimoDia) return null;
+
+  const penultimoISO = formatDateISO(penultimoDia);
+  let resultadoDolar = await fetchDolarPorFecha(penultimoISO, signalExterno);
+
+  if (!resultadoDolar || !(resultadoDolar.valor > 0)){
+    const tempD = new Date(penultimoDia);
+    for (let i = 1; i <= CONFIG.maxRetrocesoDias; i++){
+      if (signalExterno && signalExterno.aborted) return null;
+      tempD.setDate(tempD.getDate() - 1);
+      const isoBack = formatDateISO(tempD);
+      resultadoDolar = await fetchDolarPorFecha(isoBack, signalExterno);
+      if (resultadoDolar && resultadoDolar.valor > 0) break;
+    }
+  }
+
+  if (!resultadoDolar || !(resultadoDolar.valor > 0)){
+    const ultimoObservado = await obtenerDolarObservado();
+    if (ultimoObservado){
+      resultadoDolar = {
+        valor: ultimoObservado,
+        fecha: penultimoISO,
+        fuente: 'mindicador/findic (provisorio)',
+        esProvisorio: true
+      };
+    }
+  }
+
+  if (resultadoDolar && resultadoDolar.valor > 0){
+    const obj = {
+      valor: Number(resultadoDolar.valor),
+      fecha: resultadoDolar.fecha || penultimoISO,
+      penultimoDia: penultimoDia,
+      fuente: resultadoDolar.fuente,
+      esProvisorio: !!resultadoDolar.esProvisorio
     };
-  } catch (e) {
-    console.warn('[UF] Error consultando tu API:', e.message);
-    return null;
+    dolarAduaneroOficialCache[cacheKey] = obj;
+    ultimoDolarAduaneroOficial = obj;
+    return obj;
+  }
+
+  return null;
+}
+
+function aplicarDolarAduaneroOficial(dolarOficial){
+  if (!dolarOficial || !(dolarOficial.valor > 0)) return;
+  ultimoDolarAduaneroOficial = dolarOficial;
+
+  const diaDate = (dolarOficial.penultimoDia instanceof Date)
+    ? dolarOficial.penultimoDia
+    : new Date((dolarOficial.fecha || '2026-11-27') + 'T12:00:00');
+  const diaNom = DIAS_SEMANA_CORTO[diaDate.getDay()] || 'vie';
+  const fechaFmt = `${diaNom} ${formatDateCL(dolarOficial.fecha)}`;
+
+  if ($('dolarOficialValor')) $('dolarOficialValor').textContent = money2(dolarOficial.valor);
+  // La fecha que se muestra es del mes anterior (pen. día hábil de mes N-1)
+  if ($('dolarOficialFecha')) $('dolarOficialFecha').textContent = `${fechaFmt} (mes ant.)`;
+
+  if (modoManualDolarAduana){
+    $('inpUsdAduana').classList.add('manual');
+    $('dolarAduanaMeta').innerHTML = '✏️ Valor manual · Oficial gravámenes: <b>' + money2(dolarOficial.valor) + '</b> <button type="button" class="link" id="btnRestaurarDolar" onclick="restaurarDolarOficial()">restaurar oficial</button><span id="sugDolar"></span>';
+  } else {
+    $('inpUsdAduana').classList.remove('manual');
+    $('inpUsdAduana').value = Number(dolarOficial.valor).toFixed(2);
+    $('cifTasa').value = Number(dolarOficial.valor).toFixed(2);
+    $('dolarAduanaMeta').innerHTML = 'Oficial gravámenes: <b>' + money2(dolarOficial.valor) + '</b> · <b>editable</b><span id="sugDolar"></span>';
+  }
+
+  recalc();
+  recalcCIF();
+  save();
+}
+
+async function restaurarDolarOficial(){
+  modoManualDolarAduana = false;
+  $('inpUsdAduana').classList.remove('manual');
+  let dol = ultimoDolarAduaneroOficial;
+  if (!dol || !dol.valor){
+    dol = await consultarDolarAduaneroOficial($('inpFecha').value);
+  }
+  if (!dol || !dol.valor){
+    dol = { valor: 1037.91, fecha: '2026-11-27', penultimoDia: new Date(2026, 10, 27, 12) };
+  }
+  aplicarDolarAduaneroOficial(dol);
+}
+window.restaurarDolarOficial = restaurarDolarOficial;
+
+/* =========================================================
+   HISTORIAL Y REGISTRO DE DÓLAR ADUANERO POR MES
+   ========================================================= */
+const LS_MESES_ADUANEROS = 'panel_aduana_meses_aduaneros_v1';
+
+function cargarMesesAduaneros(){
+  try {
+    const raw = localStorage.getItem(LS_MESES_ADUANEROS);
+    return raw ? JSON.parse(raw) : {};
+  } catch(e){
+    return {};
   }
 }
 
+function guardarMesAduanero(mesKey, data){
+  try {
+    const map = cargarMesesAduaneros();
+    map[mesKey] = data;
+    localStorage.setItem(LS_MESES_ADUANEROS, JSON.stringify(map));
+  } catch(e){}
+}
+
+function eliminarMesAduanero(mesKey){
+  try {
+    const map = cargarMesesAduaneros();
+    delete map[mesKey];
+    localStorage.setItem(LS_MESES_ADUANEROS, JSON.stringify(map));
+  } catch(e){}
+}
+
+function obtenerMesAduaneroGuardado(mesKey){
+  const map = cargarMesesAduaneros();
+  return map[mesKey] || null;
+}
+
+function actualizarSelectMesesGuardados(mesSeleccionadoKey){
+  const sel = $('selMesesGuardados');
+  if (!sel) return;
+  const meses = cargarMesesAduaneros();
+  const keys = Object.keys(meses).sort().reverse();
+  const count = keys.length;
+
+  sel.innerHTML = `<option value="">📁 Meses guardados (${count}) — Seleccionar</option>`;
+  keys.forEach(k => {
+    const m = meses[k];
+    const opt = document.createElement('option');
+    opt.value = k;
+    // Mostrar el mes de vigencia (el que está guardado)
+    opt.textContent = `${m.mesNombre} · ${money2(m.valor)}`;
+    if (k === mesSeleccionadoKey) opt.selected = true;
+    sel.appendChild(opt);
+  });
+
+  const btnDel = $('btnBorrarMesGuardado');
+  if (btnDel){
+    // El mesKey vigente depende de la fecha actual en inpFecha (N+1 de esa fecha)
+    const f = $('inpFecha')?.value || formatDateISO(new Date());
+    const [yStr, mStr] = f.split('-');
+    const yN = Number(yStr), mN = Number(mStr);
+    const mVig = mN === 12 ? 1 : mN + 1;
+    const yVig = mN === 12 ? yN + 1 : yN;
+    const currentKey = `${yVig}-${String(mVig).padStart(2,'0')}`;
+    btnDel.style.display = meses[currentKey] ? 'inline-block' : 'none';
+  }
+}
+
+function actualizarUIEstadoMesGuardado(mesKey, estaGuardado, data){
+  const tag = $('tagMesGuardado');
+  const btnGuardar = $('btnGuardarMesAduana');
+  const btnDel = $('btnBorrarMesGuardado');
+
+  if (estaGuardado && data){
+    if (tag){
+      tag.style.display = 'inline-flex';
+      tag.className = 'tag-guardado';
+      tag.innerHTML = `✓ Guardado (${money2(data.valor)})`;
+    }
+    if (btnGuardar){
+      btnGuardar.innerHTML = '💾 Actualizar guardado';
+      btnGuardar.title = `Actualizar el valor guardado para ${data.mesNombre || mesKey}`;
+    }
+    if (btnDel) btnDel.style.display = 'inline-block';
+  } else {
+    if (tag){
+      tag.style.display = 'inline-flex';
+      tag.className = 'tag-guardado warn';
+      tag.innerHTML = '⚠️ No guardado';
+    }
+    if (btnGuardar){
+      btnGuardar.innerHTML = '💾 Guardar valor del mes';
+      btnGuardar.title = 'Guardar este valor aduanero para el mes consultado';
+    }
+    if (btnDel) btnDel.style.display = 'none';
+  }
+  actualizarSelectMesesGuardados(mesKey);
+}
+
+function aplicarMesAduaneroGuardado(guardado){
+  if (!guardado || !(guardado.valor > 0)) return;
+  modoManualDolarAduana = false;
+  $('inpUsdAduana').classList.remove('manual');
+  $('inpUsdAduana').value = Number(guardado.valor).toFixed(2);
+  $('cifTasa').value = Number(guardado.valor).toFixed(2);
+
+  if ($('dolarOficialValor')) $('dolarOficialValor').textContent = money2(guardado.valor);
+  if ($('dolarOficialFecha') && guardado.fechaReferenciaFmt){
+    $('dolarOficialFecha').textContent = guardado.fechaReferenciaFmt;
+  }
+
+  $('dolarAduanaMeta').innerHTML = '💾 <b>Valor guardado para el mes:</b> ' + money2(guardado.valor)
+    + ' · <button type="button" class="link" onclick="recargarDolarOficialAPI()">Recargar de API</button><span id="sugDolar"></span>';
+
+  recalc();
+  recalcCIF();
+  save();
+}
+
+async function procesarMesAduanero(fechaISO, forzarAPI = false, signalExterno = null){
+  /*
+   * LÓGICA DNA CHILE:
+   * La fecha consultada (fechaISO) corresponde al mes del que se pide la UF (mes N).
+   * El dólar aduanero que rige en el mes siguiente (N+1) se obtiene del
+   * penúltimo día hábil del mes N.
+   *
+   * Por ejemplo: si fechaISO es 2026-11-30 (Noviembre),
+   *   → el dólar aduanero que RIGE en Diciembre 2026
+   *   → se obtiene del penúltimo día hábil de Noviembre 2026 → vie 27/11 → $1.037,91
+   *   → se guarda y muestra como "Mes Aduanero: Diciembre 2026"
+   *
+   * Por lo tanto: consultamos y guardamos con la clave del MES SIGUIENTE (N+1).
+   */
+  const f = fechaISO || $('inpFecha').value || formatDateISO(new Date());
+  const [yStr, mStr] = f.split('-');
+  const yN = Number(yStr);
+  const mN = Number(mStr); // 1-based, mes de la fecha consultada (mes N)
+
+  // Mes de vigencia = N+1
+  const mVig = mN === 12 ? 1 : mN + 1;
+  const yVig = mN === 12 ? yN + 1 : yN;
+  const mesKey = `${yVig}-${String(mVig).padStart(2,'0')}`;
+  const mesIdx = mVig - 1; // 0-based
+  const mesNombre = `${MESES[mesIdx]} ${yVig}`;
+
+  // Actualizar badge y etiqueta al mes de vigencia (N+1)
+  const mesAbrVig = MESES_ABR[mesIdx];
+  if ($('mesAduaneroBadge')) $('mesAduaneroBadge').textContent = `Mes: ${mesAbrVig} ${yVig}`;
+  if ($('mesAduaneroTexto')) $('mesAduaneroTexto').textContent = mesNombre;
+  if ($('mesAduaneroVigencia')){
+    // El mes vigente es el mes SIGUIENTE al de la UF consultada
+    const hoy = new Date();
+    const primerDiaMesVig = new Date(yVig, mesIdx, 1);
+    const primerDiaMesSig = new Date(hoy.getFullYear(), hoy.getMonth() + 1, 1);
+    if (+primerDiaMesVig === +primerDiaMesSig){
+      $('mesAduaneroVigencia').textContent = '· Periodo aduanero vigente';
+    } else if (primerDiaMesVig < primerDiaMesSig){
+      $('mesAduaneroVigencia').textContent = '· Periodo aduanero histórico';
+    } else {
+      $('mesAduaneroVigencia').textContent = '· Periodo aduanero proyectado';
+    }
+  }
+
+  // Si no forzamos API, revisar si ya fue guardado el mes de vigencia
+  if (!forzarAPI){
+    const guardado = obtenerMesAduaneroGuardado(mesKey);
+    if (guardado && guardado.valor > 0){
+      aplicarMesAduaneroGuardado(guardado);
+      actualizarUIEstadoMesGuardado(mesKey, true, guardado);
+      return guardado;
+    }
+  }
+
+  // Fecha en el mes de vigencia para que consultarDolarAduaneroOficial
+  // busque el penúltimo día hábil del mes N (anterior al mes de vigencia)
+  const fechaVig = `${yVig}-${String(mVig).padStart(2,'0')}-01`;
+
+  const dolOf = await consultarDolarAduaneroOficial(fechaVig, signalExterno);
+  if (dolOf){
+    aplicarDolarAduaneroOficial(dolOf);
+    const guardadoExistente = obtenerMesAduaneroGuardado(mesKey);
+    actualizarUIEstadoMesGuardado(mesKey, !!guardadoExistente, guardadoExistente || dolOf);
+  }
+  return dolOf;
+}
+
+function guardarMesAduaneroActual(){
+  /*
+   * Se guarda el valor actual con la clave del MES DE VIGENCIA (N+1 respecto a inpFecha).
+   * El penúltimo día hábil de referencia es del mes N (el de inpFecha).
+   */
+  const f = $('inpFecha').value || formatDateISO(new Date());
+  const [yStr, mStr] = f.split('-');
+  const yN = Number(yStr);
+  const mN = Number(mStr);
+
+  const mVig = mN === 12 ? 1 : mN + 1;
+  const yVig = mN === 12 ? yN + 1 : yN;
+  const mesKey = `${yVig}-${String(mVig).padStart(2,'0')}`;
+  const mesIdx = mVig - 1;
+  const mesNombre = `${MESES[mesIdx]} ${yVig}`;
+  const valor = toNumber($('inpUsdAduana').value);
+
+  if (!(valor > 0)){
+    alert('Ingresa un valor válido para el dólar aduanero');
+    return;
+  }
+
+  // La referencia del penúltimo día hábil es del mes N (el de inpFecha)
+  const penultimoDia = obtenerPenultimoDiaHabil(yN, mN - 1); // 0-based
+  const diaNom = penultimoDia ? (DIAS_SEMANA_CORTO[penultimoDia.getDay()] || 'vie') : 'vie';
+  const fechaRefFmt = penultimoDia ? `${diaNom} ${formatDateCL(formatDateISO(penultimoDia))}` : 'Penúltimo día hábil';
+
+  const data = {
+    mesKey: mesKey,
+    mesNombre: mesNombre,
+    valor: valor,
+    fechaReferenciaFmt: fechaRefFmt,
+    fechaISO: `${yVig}-${String(mVig).padStart(2,'0')}-01`,
+    esManual: modoManualDolarAduana,
+    guardadoEn: new Date().toISOString()
+  };
+
+  guardarMesAduanero(mesKey, data);
+  actualizarUIEstadoMesGuardado(mesKey, true, data);
+
+  // Animación / feedback en botón
+  const btn = $('btnGuardarMesAduana');
+  if (btn){
+    btn.classList.add('saved');
+    btn.innerHTML = '✅ ¡Valor del mes guardado!';
+    setTimeout(() => {
+      btn.classList.remove('saved');
+      btn.innerHTML = '💾 Actualizar guardado';
+    }, 2000);
+  }
+}
+
+function borrarMesAduaneroActual(){
+  const f = $('inpFecha').value || formatDateISO(new Date());
+  const [yStr, mStr] = f.split('-');
+  const yN = Number(yStr);
+  const mN = Number(mStr);
+  const mVig = mN === 12 ? 1 : mN + 1;
+  const yVig = mN === 12 ? yN + 1 : yN;
+  const mesKey = `${yVig}-${String(mVig).padStart(2,'0')}`;
+  const mesIdx = mVig - 1;
+  const mesNombre = `${MESES[mesIdx]} ${yVig}`;
+
+  if (confirm(`¿Deseas eliminar el valor aduanero guardado para ${mesNombre}?`)){
+    eliminarMesAduanero(mesKey);
+    procesarMesAduanero(f, true);
+  }
+}
+
+async function recargarDolarOficialAPI(){
+  const f = $('inpFecha').value || formatDateISO(new Date());
+  await procesarMesAduanero(f, true);
+}
+window.recargarDolarOficialAPI = recargarDolarOficialAPI;
+window.borrarMesAduaneroActual = borrarMesAduaneroActual;
+window.guardarMesAduaneroActual = guardarMesAduaneroActual;
+
+/* =========================================================
+   CACHE DÓLAR OBSERVADO (mindicador.cl / findic.cl)
+   ========================================================= */
 let dolarCache = { valor: null, ts: 0 };
 
 async function obtenerDolarObservado(){
@@ -595,16 +1119,23 @@ async function obtenerDolarObservado(){
   if (dolarCache.valor && (ahora - dolarCache.ts) < CONFIG.dolarCacheMin * 60 * 1000){
     return dolarCache.valor;
   }
-  try {
-    const r = await fetchConTimeout(`${API_BASE}/indicadores/dolar-observado`, CONFIG.timeoutFetch);
-    if (!r.ok) throw new Error('HTTP ' + r.status);
-    const j = await r.json();
-    if (j && j.valor){
-      dolarCache = { valor: Number(j.valor), ts: ahora };
-      return Number(j.valor);
+  const urls = [
+    'https://mindicador.cl/api/dolar',
+    'https://findic.cl/api/dolar'
+  ];
+  for (const url of urls){
+    try {
+      const r = await fetchConTimeout(url, CONFIG.timeoutFetch);
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const j = await r.json();
+      const v = j && j.serie && j.serie[0] && j.serie[0].valor;
+      if (v){
+        dolarCache = { valor: Number(v), ts: ahora };
+        return Number(v);
+      }
+    } catch(e){
+      console.warn('[Dólar] Falló', url, '→', e.message);
     }
-  } catch (e) {
-    console.warn('[Dólar] Error consultando tu API:', e.message);
   }
   return null;
 }
@@ -792,14 +1323,36 @@ async function consultarYAplicarUF(fechaISO, mostrarSpinner, esRefrescoSilencios
         + ' <span style="color:#b45309">(sin dato online)</span>';
     }
 
+    // Procesar Dólar Aduanero: carga valor guardado del mes o calcula oficial DNA
+    await procesarMesAduanero(fechaISO, false, controller.signal);
+
     const dolar = await obtenerDolarObservado();
     if (dolar){
-      $('sugDolar').innerHTML = ' · observado <b>' + money2(dolar) + '</b> <button class="link" id="btnUseDolar">usar</button>';
-      $('btnUseDolar').onclick = () => {
-        $('inpUsdAduana').value = Number(dolar).toFixed(2);
-        $('cifTasa').value = Number(dolar).toFixed(2);
-        save(); recalc(); recalcCIF();
-      };
+      const elSug = $('sugDolar');
+      if (elSug){
+        elSug.innerHTML = ' · spot hoy <b>' + money2(dolar) + '</b> <button type="button" class="link" id="btnUseDolar">usar spot</button>';
+        const btnU = $('btnUseDolar');
+        if (btnU){
+          btnU.onclick = () => {
+            modoManualDolarAduana = true;
+            $('inpUsdAduana').classList.add('manual');
+            $('inpUsdAduana').value = Number(dolar).toFixed(2);
+            $('cifTasa').value = Number(dolar).toFixed(2);
+            if (ultimoDolarAduaneroOficial){
+              $('dolarAduanaMeta').innerHTML = '✏️ Valor spot usado · Oficial gravámenes: <b>' + money2(ultimoDolarAduaneroOficial.valor) + '</b> <button type="button" class="link" id="btnRestaurarDolar">restaurar oficial</button><span id="sugDolar"></span>';
+              const btnR = $('btnRestaurarDolar');
+              if (btnR){
+                btnR.onclick = () => {
+                  modoManualDolarAduana = false;
+                  $('inpUsdAduana').classList.remove('manual');
+                  aplicarDolarAduaneroOficial(ultimoDolarAduaneroOficial);
+                };
+              }
+            }
+            save(); recalc(); recalcCIF();
+          };
+        }
+      }
     }
 
     save();
@@ -835,6 +1388,17 @@ const MESES_ABR = [
 ];
 
 function actualizarMesAduanero(fechaISO){
+  /*
+   * El "Mes Aduanero" es el mes de VIGENCIA de la tasa.
+   * La tasa que rige en el mes N se calcula a partir del
+   * penúltimo día hábil del mes N-1.
+   *
+   * Por convención del panel: la fecha consultada (fechaISO) es del mes de VIGENCIA.
+   * El badge y la etiqueta muestran el mes de vigencia (= mes consultado).
+   *
+   * Ejemplo: fecha 2026-12-01 → Mes Aduanero = Diciembre 2026
+   *          (tasa obtenida del penúltimo día hábil de noviembre 2026)
+   */
   let d;
   if (fechaISO && /^\d{4}-\d{2}-\d{2}$/.test(fechaISO)){
     const [y, m, day] = fechaISO.split('-').map(Number);
@@ -848,7 +1412,20 @@ function actualizarMesAduanero(fechaISO){
   const mesAbr = MESES_ABR[mesIndex];
 
   const hoy = new Date();
-  const esMesActual = (hoy.getFullYear() === year && hoy.getMonth() === mesIndex);
+  const primerDiaMesConsultado = new Date(year, mesIndex, 1);
+  const primerDiaMesSiguiente = new Date(hoy.getFullYear(), hoy.getMonth() + 1, 1);
+  const primerDiaMesActual = new Date(hoy.getFullYear(), hoy.getMonth(), 1);
+
+  let vigenciaTexto;
+  if (+primerDiaMesConsultado === +primerDiaMesSiguiente){
+    vigenciaTexto = '· Periodo aduanero vigente';
+  } else if (+primerDiaMesConsultado === +primerDiaMesActual){
+    vigenciaTexto = '· Periodo aduanero en curso';
+  } else if (primerDiaMesConsultado > primerDiaMesSiguiente){
+    vigenciaTexto = '· Periodo aduanero proyectado';
+  } else {
+    vigenciaTexto = '· Periodo aduanero histórico';
+  }
 
   if ($('mesAduaneroBadge')){
     $('mesAduaneroBadge').textContent = `Mes: ${mesAbr} ${year}`;
@@ -857,10 +1434,26 @@ function actualizarMesAduanero(fechaISO){
     $('mesAduaneroTexto').textContent = `${mesNombre} ${year}`;
   }
   if ($('mesAduaneroVigencia')){
-    $('mesAduaneroVigencia').textContent = esMesActual
-      ? '· Periodo aduanero vigente'
-      : (d < hoy ? '· Periodo aduanero histórico' : '· Periodo aduanero proyectado');
+    $('mesAduaneroVigencia').textContent = vigenciaTexto;
   }
+}
+
+/**
+ * Calcula la fecha de vigencia del dólar aduanero a partir de una fecha consultada.
+ * Según la norma DNA, la tasa calculada el penúltimo día hábil de mes N rige en mes N+1.
+ * Este panel asume que el usuario consulta con la fecha del MES DE VIGENCIA,
+ * por lo que no necesita ajuste adicional aquí.
+ *
+ * Para "fecha de hoy = nov 30" → el dólar aduanero vigente es de DICIEMBRE.
+ * El usuario debe seleccionar una fecha en diciembre para ver la tasa de diciembre.
+ * Alternativamente, el panel puede auto-avanzar al mes siguiente cuando sea apropiado.
+ */
+function obtenerMesVigencia(fechaISO){
+  // Si la fecha es hoy, calculamos qué mes está vigente.
+  // Si la fecha está en el pasado o futuro, se usa tal cual.
+  if (!fechaISO || !/^\d{4}-\d{2}-\d{2}$/.test(fechaISO)) return null;
+  const [y, m] = fechaISO.split('-').map(Number);
+  return { year: y, month: m, cacheKey: `${y}-${String(m).padStart(2,'0')}` };
 }
 
 /* =========================================================
@@ -1043,6 +1636,7 @@ function save(){
   try{
     localStorage.setItem(LS_KEY, JSON.stringify({
       usdAduana: $('inpUsdAduana').value,
+      modoManualDolarAduana: modoManualDolarAduana,
       usdAcuerdo: $('inpUsdAcuerdo').value,
       fecha: $('inpFecha').value,
       cifValor: $('cifValor').value,
@@ -1061,7 +1655,11 @@ function restore(){
     const raw = localStorage.getItem(LS_KEY);
     if(!raw) return false;
     const d = JSON.parse(raw);
-    if(d.usdAduana) $('inpUsdAduana').value = d.usdAduana;
+    if(d.modoManualDolarAduana && d.usdAduana){
+      modoManualDolarAduana = true;
+      $('inpUsdAduana').value = d.usdAduana;
+      $('inpUsdAduana').classList.add('manual');
+    }
     if(d.usdAcuerdo) $('inpUsdAcuerdo').value = d.usdAcuerdo;
     if(d.fecha && /^\d{4}-\d{2}-\d{2}$/.test(d.fecha)) $('inpFecha').value = d.fecha;
     if(d.cifValor != null && d.cifValor !== '') $('cifValor').value = d.cifValor;
@@ -1167,42 +1765,34 @@ let codigoActivo = null;
 
 function estadoDe(c){ return /derogado/i.test(c.d) ? 'Derogado' : 'Vigente'; }
 
-async function renderCodes(){
-  const q = $('codeSearch').value.trim();
+function renderCodes(){
+  const q = $('codeSearch').value.trim().toLowerCase();
+  const norm = (s) => String(s).replace(/[.\s]/g, '').toLowerCase();
+
+  const lista = CODIGOS.filter(x => {
+    if (!q) return true;
+    return x.c.toLowerCase().includes(q)
+        || norm(x.c).includes(norm(q))
+        || x.d.toLowerCase().includes(q)
+        || x.f.toLowerCase().includes(q);
+  });
+
   const cont = $('codeList');
+  cont.innerHTML = '';
 
-  try {
-    const url = q
-      ? `${API_BASE}/codigos?q=${encodeURIComponent(q)}`
-      : `${API_BASE}/codigos`;
-    const r = await fetch(url);
-    if (!r.ok) throw new Error('HTTP ' + r.status);
-    const data = await r.json();
-
-    // Adaptamos los nombres de campo de la API al formato del panel
-    const lista = data.map(item => ({
-      c: item.codigo,
-      d: item.descripcion,
-      f: item.fuente
-    }));
-
-    cont.innerHTML = '';
-    if (!lista.length){
-      cont.innerHTML = '<div class="empty">Sin resultados para «' + q + '».</div>';
-      return;
-    }
-
-    lista.forEach(x => {
-      const b = document.createElement('button');
-      b.className = 'code-item' + (codigoActivo && codigoActivo.c === x.c && codigoActivo.d === x.d ? ' active' : '');
-      b.innerHTML = '<span class="c">' + x.c + '</span>'
-                  + '<span><span class="d">' + x.d + '</span><span class="f">' + x.f + '</span></span>';
-      b.onclick = () => { codigoActivo = x; renderCodes(); showCode(x); };
-      cont.appendChild(b);
-    });
-  } catch (e) {
-    cont.innerHTML = '<div class="empty">⚠️ No se pudo conectar con la API local (¿está encendido uvicorn?).</div>';
+  if (!lista.length){
+    cont.innerHTML = '<div class="empty">Sin resultados para «' + q + '».</div>';
+    return;
   }
+
+  lista.forEach(x => {
+    const b = document.createElement('button');
+    b.className = 'code-item' + (codigoActivo && codigoActivo.c === x.c && codigoActivo.d === x.d ? ' active' : '');
+    b.innerHTML = '<span class="c">' + x.c + '</span>'
+                + '<span><span class="d">' + x.d + '</span><span class="f">' + x.f + '</span></span>';
+    b.onclick = () => { codigoActivo = x; renderCodes(); showCode(x); };
+    cont.appendChild(b);
+  });
 }
 
 function showCode(x){
@@ -1225,21 +1815,104 @@ function showCode(x){
    EVENTOS E INICIALIZACIÓN
    ========================================================= */
 function bindEvents(){
-  ['inpUsdAduana','inpUsdAcuerdo'].forEach(id => {
-    const el = $(id);
-    el.addEventListener('input', () => { save(); recalc(); });
-    el.addEventListener('blur',  () => {
-      fmtDecimalInput(el, 2);
-      save(); recalc();
-      if (id === 'inpUsdAduana'){
-        const v = toNumber($('inpUsdAduana').value);
-        if (v > 0) $('cifTasa').value = v.toFixed(2);
-        recalcCIF();
+  /* ===== DÓLAR ADUANERO (OFICIAL DNA / EDITABLE) ===== */
+  const elUsdAduana = $('inpUsdAduana');
+  elUsdAduana.addEventListener('input', () => {
+    modoManualDolarAduana = true;
+    elUsdAduana.classList.add('manual');
+    const valorOficialFmt = ultimoDolarAduaneroOficial ? money2(ultimoDolarAduaneroOficial.valor) : '$ 1.037,91';
+    $('dolarAduanaMeta').innerHTML = '✏️ Valor manual · Oficial gravámenes: <b>' + valorOficialFmt + '</b> <button type="button" class="link" id="btnRestaurarDolar" onclick="restaurarDolarOficial()">restaurar oficial</button><span id="sugDolar"></span>';
+    const tag = $('tagMesGuardado');
+    if (tag){
+      tag.className = 'tag-guardado warn';
+      tag.style.display = 'inline-flex';
+      tag.textContent = '✏️ Sin guardar';
+    }
+    const btnG = $('btnGuardarMesAduana');
+    if (btnG){
+      btnG.innerHTML = '💾 Guardar valor del mes';
+    }
+    const v = toNumber(elUsdAduana.value);
+    if (v > 0) $('cifTasa').value = v.toFixed(2);
+    save(); recalc(); recalcCIF();
+  });
+  elUsdAduana.addEventListener('blur', () => {
+    fmtDecimalInput(elUsdAduana, 2);
+    save(); recalc();
+    const v = toNumber(elUsdAduana.value);
+    if (v > 0) $('cifTasa').value = v.toFixed(2);
+    recalcCIF();
+  });
+  elUsdAduana.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Enter'){ ev.preventDefault(); elUsdAduana.blur(); }
+  });
+
+  /* ===== BOTONES GUARDADO Y CONSULTA DE MESES ADUANEROS ===== */
+  const btnGuardarMes = $('btnGuardarMesAduana');
+  if (btnGuardarMes){
+    btnGuardarMes.addEventListener('click', guardarMesAduaneroActual);
+  }
+
+  const selMeses = $('selMesesGuardados');
+  if (selMeses){
+    selMeses.addEventListener('change', async (ev) => {
+      const mesKey = ev.target.value; // key = mes de VIGENCIA (YYYY-MM)
+      if (!mesKey) return;
+      const item = obtenerMesAduaneroGuardado(mesKey);
+      if (!item) return;
+
+      /*
+       * El guardado tiene fechaISO en el mes de VIGENCIA (N+1).
+       * Para que el panel muestre la UF del mes ANTERIOR (N),
+       * calculamos la fecha del último día del mes anterior al de vigencia.
+       */
+      const [yVigStr, mVigStr] = mesKey.split('-');
+      const yVig = Number(yVigStr), mVig = Number(mVigStr);
+      // Mes anterior = mes N (el que genera la tasa)
+      const mPrev = mVig === 1 ? 12 : mVig - 1;
+      const yPrev = mVig === 1 ? yVig - 1 : yVig;
+      const targetFecha = `${yPrev}-${String(mPrev).padStart(2,'0')}-${new Date(yPrev, mPrev, 0).getDate()}`;
+
+      $('inpFecha').value = targetFecha;
+      $('fechaMeta').textContent = '📅 Consulta para ' + formatDateCL(targetFecha);
+      // La función procesarMesAduanero ya actualiza el badge al mes de vigencia
+      aplicarMesAduaneroGuardado(item);
+      actualizarUIEstadoMesGuardado(mesKey, true, item);
+
+      // Actualizar visualmente el mes aduanero al mes de vigencia (N+1)
+      const mesAbrVig = MESES_ABR[mVig - 1];
+      if ($('mesAduaneroBadge')) $('mesAduaneroBadge').textContent = `Mes: ${mesAbrVig} ${yVig}`;
+      if ($('mesAduaneroTexto')) $('mesAduaneroTexto').textContent = `${MESES[mVig - 1]} ${yVig}`;
+      if ($('mesAduaneroVigencia')){
+        const hoy = new Date();
+        const primerDiaMesVig = new Date(yVig, mVig - 1, 1);
+        const primerDiaMesSig = new Date(hoy.getFullYear(), hoy.getMonth() + 1, 1);
+        if (+primerDiaMesVig === +primerDiaMesSig){
+          $('mesAduaneroVigencia').textContent = '· Periodo aduanero vigente';
+        } else if (primerDiaMesVig < primerDiaMesSig){
+          $('mesAduaneroVigencia').textContent = '· Periodo aduanero histórico';
+        } else {
+          $('mesAduaneroVigencia').textContent = '· Periodo aduanero proyectado';
+        }
+      }
+
+      if (!modoManualUF){
+        await consultarYAplicarUF(targetFecha, true, false);
       }
     });
-    el.addEventListener('keydown', (ev) => {
-      if (ev.key === 'Enter'){ ev.preventDefault(); el.blur(); }
-    });
+  }
+
+  const btnDelMes = $('btnBorrarMesGuardado');
+  if (btnDelMes){
+    btnDelMes.addEventListener('click', borrarMesAduaneroActual);
+  }
+
+  /* ===== DÓLAR ACUERDO ===== */
+  const elUsdAcuerdo = $('inpUsdAcuerdo');
+  elUsdAcuerdo.addEventListener('input', () => { save(); recalc(); });
+  elUsdAcuerdo.addEventListener('blur', () => { fmtDecimalInput(elUsdAcuerdo, 2); save(); recalc(); });
+  elUsdAcuerdo.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Enter'){ ev.preventDefault(); elUsdAcuerdo.blur(); }
   });
 
   /* ===== UF: input MANUAL ===== */
@@ -1314,10 +1987,13 @@ function bindEvents(){
 
     save();
 
-    /* Si está en modo manual, NO toca la UF */
+    // Procesar mes aduanero (si hay guardado para este mes se aplica; si no, calcula oficial DNA)
+    await procesarMesAduanero(fechaISO, false);
+
+    /* Si está en modo manual UF, NO toca la UF */
     if (modoManualUF){
       $('fechaMeta').innerHTML = '📅 Fecha: ' + formatDateCL(fechaISO)
-        + ' <span style="color:#7c3aed">(modo manual — la UF no se actualiza)</span>';
+        + ' <span style="color:#7c3aed">(modo manual UF — la UF no se actualiza)</span>';
       ultimaFechaAplicada = fechaISO;
       return;
     }
@@ -1448,6 +2124,23 @@ function init(){
 
   bindEvents();
   actualizarMesAduanero($('inpFecha').value);
+
+  // Inicializar meses guardados por defecto
+  // $1.037,91 (pen. día hábil de nov 2026 = vie 27/11/2026) es la tasa que rige en DICIEMBRE 2026
+  const mesesIni = cargarMesesAduaneros();
+  if (Object.keys(mesesIni).length === 0){
+    guardarMesAduanero('2026-12', {
+      mesKey: '2026-12',
+      mesNombre: 'Diciembre 2026',
+      valor: 1037.91,
+      fechaReferenciaFmt: 'vie 27/11/2026',
+      fechaISO: '2026-12-01',
+      esManual: false,
+      guardadoEn: new Date().toISOString()
+    });
+  }
+  actualizarSelectMesesGuardados();
+
   renderCodes();
 
   const inicial = CODIGOS.find(x => x.c === '223.0');
@@ -1460,6 +2153,8 @@ function init(){
   if (!modoManualUF){
     const hayValorPrevio = !!(ultimoUFValido.valor);
     consultarYAplicarUF($('inpFecha').value, !hayValorPrevio, hayValorPrevio);
+  } else {
+    procesarMesAduanero($('inpFecha').value, false);
   }
 
   programarRefrescoUF();
